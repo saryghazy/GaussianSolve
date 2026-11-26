@@ -1,0 +1,74 @@
+@model GaussianSolver.Web.ViewModels.NonlinearSolverInputViewModel
+@{
+    ViewData["Title"] = "Nonlinear solver";
+}
+
+<section class="solver-hero">
+    <div class="hero-copy">
+        <span class="eyebrow">GAUSSIAN SOLVER · NUMERICAL METHODS</span>
+        <h1><span data-i18n-en="Equations">Equations</span><br /><span data-i18n-en="Nonlinear">Nonlinear</span></h1>
+    </div>
+    <div class="hero-mark" aria-hidden="true"><span>f(x) = 0</span><strong>Newton · Secant</strong></div>
+</section>
+
+<nav class="solver-tabs" aria-label="Solver input type">
+    <a class="solver-tab" asp-controller="Home" asp-action="Index">Matrix input</a>
+    <a class="solver-tab" asp-controller="Home" asp-action="Equations">Equation input</a>
+    <a class="solver-tab active" asp-controller="Home" asp-action="Nonlinear" aria-current="page">Nonlinear systems</a>
+</nav>
+
+<div class="solver-layout @(Model.Result is null ? "solo-input" : "")">
+    <section class="panel input-panel">
+        <div class="panel-heading"><div><span class="section-number">01</span><h2 data-i18n-en="Solver settings">Solver settings</h2></div><span class="exact-badge" data-i18n-en="Approximate results">Approximate results</span></div>
+        <form asp-controller="Home" asp-action="SolveNonlinear" method="post">
+            @Html.AntiForgeryToken()
+            <label class="equation-label" for="nonlinear-equations" data-i18n-en="One equation per line">One equation per line</label>
+            <textarea id="nonlinear-equations" name="Equations" class="equation-editor" rows="4" spellcheck="false" dir="auto">@Model.Equations</textarea>
+            <div class="method-row">
+                <label for="nonlinear-method" data-i18n-en="Method">Method</label>
+                <select id="nonlinear-method" name="Method" class="form-select">
+                    <option value="Bisection" selected="@(Model.Method == "Bisection")" data-i18n-en="Bisection">Bisection</option>
+                    <option value="Secant" selected="@(Model.Method == "Secant")" data-i18n-en="Secant">Secant</option>
+                    <option value="Newton" selected="@(Model.Method == "Newton")" data-i18n-en="Newton–Raphson">Newton–Raphson</option>
+                    <option value="MultivariableNewton" selected="@(Model.Method == "MultivariableNewton")" data-i18n-en="Multivariable Newton">Multivariable Newton</option>
+                </select>
+            </div>
+            <div class="method-row" data-method-field="Newton Bisection Secant"><label for="initial-guess" data-i18n-en="Initial value / lower bound">Initial value / lower bound</label><input id="initial-guess" name="InitialGuess" class="form-control" value="@Model.InitialGuess" /></div>
+            <div class="method-row" data-method-field="Bisection Secant"><label for="second-guess" data-i18n-en="Second value / upper bound">Second value / upper bound</label><input id="second-guess" name="SecondGuess" class="form-control" value="@Model.SecondGuess" /></div>
+            <div class="method-row" data-method-field="MultivariableNewton"><label for="initial-values" data-i18n-en="System initial values">System initial values</label><input id="initial-values" name="InitialValues" class="form-control" value="@Model.InitialValues" /></div>
+            <div class="method-row"><label for="tolerance" data-i18n-en="Tolerance">Tolerance</label><input id="tolerance" name="Tolerance" type="number" step="any" min="0.000000000001" class="form-control" value="@Model.Tolerance.ToString("G")" /></div>
+            <div class="method-row"><label for="iterations" data-i18n-en="Maximum iterations">Maximum iterations</label><input id="iterations" name="MaximumIterations" type="number" min="1" max="10000" class="form-control" value="@Model.MaximumIterations" /></div>
+            @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage)) { <div class="alert alert-danger solver-alert" role="alert">@Model.ErrorMessage</div> }
+            <div class="save-option">
+                <label><input type="checkbox" name="SaveToHistory" value="true" checked="@(Model.SaveToHistory)" /> <span data-i18n-en="Save result to history">Save result to history</span></label>
+                <input type="text" name="ProblemTitle" maxlength="200" class="form-control" value="@Model.ProblemTitle" aria-label="Problem title" />
+            </div>
+            <button type="submit" class="btn btn-primary solve-button"><span data-i18n-en="Solve">Solve</span> <span aria-hidden="true">←</span></button>
+        </form>
+    </section>
+
+    @if (Model.Result is not null)
+    {
+        <section class="panel result-panel">
+            <div class="panel-heading"><div><span class="section-number">02</span><h2 data-i18n-en="Numerical result">Numerical result</h2></div></div>
+            <div class="alert @(Model.Result.StatusEnglish == "Converged" ? "alert-success" : "alert-warning")"><span data-i18n-en="Status:">Status:</span> <bdi data-i18n-en="@Model.Result.StatusEnglish" dir="auto">@Model.Result.StatusEnglish</bdi></div>
+            @if (!string.IsNullOrWhiteSpace(Model.SaveMessage))
+            {
+                <div class="alert @(Model.SavedProblemId.HasValue ? "alert-success" : "alert-warning")" role="status">@Model.SaveMessage</div>
+            }
+            <p><strong data-i18n-en="Estimate:">Estimate:</strong> <bdi dir="ltr">@Model.Result.Estimate</bdi></p>
+            <p><strong data-i18n-en="Residual:">Residual:</strong> <bdi dir="ltr">@Model.Result.Residual</bdi></p>
+            <p><strong data-i18n-en="Error estimate:">Error estimate:</strong> <bdi dir="ltr">@Model.Result.ErrorEstimate</bdi></p>
+            <h3 data-i18n-en="Iteration history">Iteration history</h3>
+            @if (Model.Result.Iterations.Count == 0) { <p data-i18n-en="No iterations were needed.">No iterations were needed.</p> }
+            else
+            {
+                <div class="table-responsive"><table class="table table-striped">
+                    <thead><tr><th>#</th><th data-i18n-en="Estimate">Estimate</th><th data-i18n-en="Residual">Residual</th><th data-i18n-en="Error">Error</th><th data-i18n-en="Operation">Operation</th></tr></thead>
+                    <tbody>@foreach (var iteration in Model.Result.Iterations) { <tr><td>@iteration.Number</td><td><bdi dir="ltr">@iteration.Estimate</bdi></td><td><bdi dir="ltr">@iteration.Residual</bdi></td><td><bdi dir="ltr">@iteration.ErrorEstimate</bdi></td><td data-i18n-en="@iteration.DescriptionEnglish">@iteration.DescriptionEnglish</td></tr> }</tbody>
+                </table></div>
+            }
+            <button type="button" class="btn btn-outline-warning print-button" data-print-document data-i18n-en="Print / Save PDF">Print / Save PDF</button>
+        </section>
+    }
+</div>

@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "New problem";
+}
+
+<section class="screen-heading screen-heading-centered">
+    <div><span class="eyebrow">NEW PROBLEM</span><h1>Choose an input method</h1><p>Start with a matrix, enter equations, or import a text PDF.</p></div>
+</section>
+
+<section class="input-choice-grid" aria-label="Problem input methods">
+    <a class="panel input-choice-card" asp-action="Index"><span class="launch-icon">▦</span><h2>Matrix input</h2><p>Build an augmented coefficient matrix with exact fractions.</p><span>Open matrix editor <b>→</b></span></a>
+    <a class="panel input-choice-card" asp-action="Equations"><span class="launch-icon">Σ</span><h2>Equation input</h2><p>Type linear equations and let the solver detect the variables.</p><span>Open equation editor <b>→</b></span></a>
+    <a class="panel input-choice-card" asp-action="UploadPdf"><span class="launch-icon">⇧</span><h2>Upload PDF</h2><p>Extract selectable text from a PDF, then review and edit the equations.</p><span>Upload a document <b>→</b></span></a>
+</section>

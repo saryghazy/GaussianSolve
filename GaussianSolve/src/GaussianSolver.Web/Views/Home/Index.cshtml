@@ -1,0 +1,165 @@
+@using GaussianSolver.MathEngine.LinearAlgebra
+@model GaussianSolver.Web.ViewModels.LinearSolverInputViewModel
+@{
+    ViewData["Title"] = "Linear systems";
+    var displayRows = Math.Clamp(Model.Rows, 1, 10);
+    var displayVariables = Math.Clamp(Model.Variables, 1, 10);
+}
+
+<section class="workspace-heading">
+    <div>
+        <div class="workspace-kicker">SOLVER / LINEAR SYSTEMS</div>
+        <h1>Precision starts here.</h1>
+        <p>Enter your system. Choose a method. Review every step.</p>
+    </div>
+    <div class="workspace-heading-note"><span class="status-dot" aria-hidden="true"></span> All calculations are explained</div>
+</section>
+
+<nav class="solver-tabs" aria-label="Solver input type">
+    <a class="solver-tab active" asp-controller="Home" asp-action="Index">Matrix input</a>
+    <a class="solver-tab" asp-controller="Home" asp-action="Equations">Equation input</a>
+    <a class="solver-tab" asp-controller="Home" asp-action="Nonlinear">Nonlinear systems</a>
+</nav>
+
+<form asp-controller="Home" asp-action="Solve" method="post" id="solver-form" class="workbench">
+    @Html.AntiForgeryToken()
+    <section class="panel matrix-editor-panel" aria-labelledby="input-title">
+        <div class="workbench-card-heading">
+            <div><h2 id="input-title">Augmented matrix</h2><p>Enter coefficients of A and constants of b.</p></div>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-load-example>Load example <span aria-hidden="true">↗</span></button>
+        </div>
+
+        <div class="matrix-settings">
+            <label><span>Equations</span><input id="rows-count" name="Rows" type="number" min="1" max="10" value="@Model.Rows" /></label>
+            <span class="dimension-times" aria-hidden="true">×</span>
+            <label><span>Unknowns</span><input id="variables-count" name="Variables" type="number" min="1" max="10" value="@Model.Variables" /></label>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="apply-dimensions">Apply size</button>
+            <span class="dimension-spacer"></span>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="matrix-undo" disabled aria-label="Undo last matrix change">↶</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="matrix-redo" disabled aria-label="Redo matrix change">↷</button>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+        {
+            <div class="alert alert-danger solver-alert" role="alert">@Model.ErrorMessage</div>
+        }
+
+        <div class="matrix-scroll">
+            <table class="matrix-grid" aria-label="Equation coefficient matrix">
+                <thead><tr>
+                    <th scope="col">#</th>
+                    @for (var column = 0; column < displayVariables; column++)
+                    {
+                        <th scope="col"><bdi dir="ltr">x@(column + 1)</bdi></th>
+                    }
+                    <th scope="col" class="rhs-heading"><bdi dir="ltr">b</bdi></th>
+                </tr></thead>
+                <tbody id="matrix-body">
+                    @for (var row = 0; row < displayRows; row++)
+                    {
+                        <tr>
+                            <th scope="row">@(row + 1)</th>
+                            @for (var column = 0; column <= displayVariables; column++)
+                            {
+                                var value = Model.Values is not null && row < Model.Values.Count
+                                    && Model.Values[row] is not null && column < Model.Values[row].Count
+                                    ? Model.Values[row][column] : "";
+                                <td class="@(column == displayVariables ? "rhs-cell" : "")">
+                                    <input class="matrix-cell" name="Values[@row][@column]" data-row="@row" data-column="@column" value="@value"
+                                           inputmode="decimal" autocomplete="off" aria-label="Row @(row + 1), column @(column + 1)" placeholder="0" />
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="matrix-footnote"><span aria-hidden="true">↵</span> Enter moves down <span>·</span> Tab moves between cells</div>
+
+        <section class="system-preview" aria-live="polite" aria-labelledby="system-preview-title">
+            <div class="system-preview-heading"><span id="system-preview-title">YOUR SYSTEM</span><span>Live preview</span></div>
+            <div id="system-equations" class="system-equations" dir="ltr"></div>
+        </section>
+    </section>
+
+    <aside class="panel solver-config-panel" aria-labelledby="solver-method-title">
+        <div class="workbench-card-heading"><div><h2 id="solver-method-title">Solution method</h2><p>Choose how the matrix is reduced.</p></div></div>
+        <fieldset class="method-options">
+            <legend class="visually-hidden">Elimination method</legend>
+            <label class="method-option @(Model.Form == EliminationForm.RowEchelonForm ? "selected" : "")">
+                <input type="radio" name="Form" value="RowEchelonForm" checked="@(Model.Form == EliminationForm.RowEchelonForm)" />
+                <span class="radio-dot" aria-hidden="true"></span>
+                <span class="method-option-copy"><strong>Gaussian elimination</strong><small>Row echelon form, then back substitution.</small></span>
+            </label>
+            <label class="method-option @(Model.Form == EliminationForm.ReducedRowEchelonForm ? "selected" : "")">
+                <input type="radio" name="Form" value="ReducedRowEchelonForm" checked="@(Model.Form == EliminationForm.ReducedRowEchelonForm)" />
+                <span class="radio-dot" aria-hidden="true"></span>
+                <span class="method-option-copy"><strong>Gauss–Jordan elimination</strong><small>Reduced row echelon form.</small></span>
+            </label>
+        </fieldset>
+
+        <div class="config-summary"><span id="matrix-summary">@displayRows equations · @displayVariables unknowns</span><span class="ready-state"><i></i> Ready to solve</span></div>
+        <label class="history-save-toggle"><input type="checkbox" name="SaveToHistory" value="true" checked="@(Model.SaveToHistory)" /><span>Save result to history</span></label>
+        <label class="problem-title-field" for="problem-title">Problem title <span>optional</span></label>
+        <input id="problem-title" type="text" name="ProblemTitle" maxlength="200" class="form-control" value="@Model.ProblemTitle" placeholder="Linear system" />
+        <button type="submit" class="btn btn-primary solve-button"><span aria-hidden="true">▶</span> Solve system <span aria-hidden="true">→</span></button>
+        <p class="solver-config-footnote">Exact fraction arithmetic · Up to 10 equations</p>
+    </aside>
+</form>
+
+@if (Model.Result is not null)
+{
+    <section class="panel result-panel" id="solution" aria-labelledby="result-title" aria-live="polite">
+        <div class="panel-heading">
+            <div><span class="section-number">RESULT</span><h2 id="result-title">Solution</h2></div>
+            <span class="result-badge">@Model.Result.ClassificationEnglish</span>
+        </div>
+        <p>Method: <strong>@Model.Result.MethodEnglish</strong></p>
+        @if (!string.IsNullOrWhiteSpace(Model.SaveMessage))
+        {
+            <div class="alert @(Model.SavedProblemId.HasValue ? "alert-success" : "alert-warning")" role="status">@Model.SaveMessage</div>
+        }
+        @if (Model.Result.PivotVariables.Count > 0)
+        {
+            <div class="variable-groups">
+                <div><span>Pivot variables</span><strong dir="ltr">@string.Join(", ", Model.Result.PivotVariables)</strong></div>
+                @if (Model.Result.FreeVariables.Count > 0)
+                {
+                    <div><span>Free variables</span><strong dir="ltr">@string.Join(", ", Model.Result.FreeVariables)</strong></div>
+                }
+            </div>
+        }
+        @if (Model.Result.VariableExpressions.Count > 0)
+        {
+            <div class="solution-expressions">
+                <h3>Solution form</h3>
+                @foreach (var expression in Model.Result.VariableExpressions) { <div class="expression" dir="ltr">@expression</div> }
+                @if (Model.Result.FreeVariables.Count > 0) { <p class="parameter-note">where <bdi dir="ltr">t₁, t₂, …</bdi> are free parameters.</p> }
+            </div>
+        }
+        else { <p class="no-solution-note">The system is inconsistent; no values satisfy all equations.</p> }
+        @if (Model.Result.Steps.Count > 0)
+        {
+            <div class="steps-section">
+                <h3>Elimination steps <span>@Model.Result.Steps.Count</span></h3>
+                <div class="step-controls">
+                    <button type="button" class="btn btn-outline-secondary" data-step-action="previous">Previous</button>
+                    <button type="button" class="btn btn-outline-secondary" data-step-action="next">Next</button>
+                    <button type="button" class="btn btn-outline-secondary" data-step-action="all">Show all</button>
+                    <button type="button" class="btn btn-outline-secondary" data-step-action="final">Final result</button>
+                </div>
+                <ol class="step-list">
+                    @foreach (var step in Model.Result.Steps)
+                    {
+                        <li class="step-item"><details><summary><span class="step-index">@step.Number</span><span>@step.Operation</span></summary><p>@step.Explanation</p><pre dir="ltr">@step.Matrix</pre></details></li>
+                    }
+                </ol>
+            </div>
+        }
+        <button type="button" class="btn btn-outline-warning print-button" data-print-document>Export PDF / Print</button>
+    </section>
+}
+
+@section Scripts {
+    <script src="~/js/matrix-editor.js" asp-append-version="true"></script>
+}

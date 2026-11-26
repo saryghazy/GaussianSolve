@@ -1,0 +1,71 @@
+@using GaussianSolver.MathEngine.LinearAlgebra
+@model GaussianSolver.Web.ViewModels.EquationSolverInputViewModel
+@{
+    ViewData["Title"] = "Equation solver";
+}
+
+<section class="solver-hero">
+    <div class="hero-copy">
+        <span class="eyebrow">GAUSSIAN SOLVER · EQUATION INPUT</span>
+        <h1><span data-i18n-en="Linear equations">Linear equations</span><br /><span data-i18n-en="Direct input">Direct input</span></h1>
+    </div>
+    <div class="hero-mark" aria-hidden="true"><span>2x + 3y = 10</span><strong>Ax = b</strong></div>
+</section>
+
+<nav class="solver-tabs" aria-label="Solver input type">
+    <a class="solver-tab" asp-controller="Home" asp-action="Index">Matrix input</a>
+    <a class="solver-tab active" asp-controller="Home" asp-action="Equations" aria-current="page">Equation input</a>
+    <a class="solver-tab" asp-controller="Home" asp-action="Nonlinear">Nonlinear systems</a>
+</nav>
+
+<div class="solver-layout @(Model.Result is null ? "solo-input" : "")">
+    <section class="panel input-panel" aria-labelledby="equations-title">
+        <div class="panel-heading">
+                <div><span class="section-number">01</span><h2 id="equations-title" data-i18n-en="Equations">Equations</h2></div>
+            <span class="exact-badge" data-i18n-en="Exact fractions">Exact fractions</span>
+        </div>
+        <p class="panel-hint" data-i18n-en="Examples: temperature + 2 * velocity = 15 or 2x + 3y = 10. Multiplication between a number and a variable may omit the symbol.">Examples: temperature + 2 * velocity = 15 or 2x + 3y = 10. Multiplication between a number and a variable may omit the symbol.</p>
+
+        <form asp-controller="Home" asp-action="SolveEquations" method="post">
+            @Html.AntiForgeryToken()
+            <label class="equation-label" for="equation-lines" data-i18n-en="One equation per line">One equation per line</label>
+            <textarea id="equation-lines" name="Equations" class="equation-editor" rows="6" spellcheck="false" dir="auto">@Model.Equations</textarea>
+
+            <div class="method-row">
+                <label for="method-select" data-i18n-en="Method">Method</label>
+                <select id="method-select" name="Form" class="form-select">
+                    @if (Model.Form == EliminationForm.RowEchelonForm)
+                    {
+                        <option value="RowEchelonForm" selected data-i18n-en="Gaussian elimination · REF">Gaussian elimination · REF</option>
+                        <option value="ReducedRowEchelonForm" data-i18n-en="Gauss–Jordan · RREF">Gauss–Jordan · RREF</option>
+                    }
+                    else
+                    {
+                        <option value="RowEchelonForm" data-i18n-en="Gaussian elimination · REF">Gaussian elimination · REF</option>
+                        <option value="ReducedRowEchelonForm" selected data-i18n-en="Gauss–Jordan · RREF">Gauss–Jordan · RREF</option>
+                    }
+                </select>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger solver-alert" role="alert">@Model.ErrorMessage</div>
+            }
+
+            <div class="save-option">
+                <label><input type="checkbox" name="SaveToHistory" value="true" checked="@(Model.SaveToHistory)" /> <span data-i18n-en="Save result to history">Save result to history</span></label>
+                <input type="text" name="ProblemTitle" maxlength="200" class="form-control" value="@Model.ProblemTitle" aria-label="Problem title" />
+            </div>
+            <button type="submit" class="btn btn-primary solve-button"><span data-i18n-en="Solve equations">Solve equations</span> <span aria-hidden="true">←</span></button>
+        </form>
+    </section>
+
+    @if (Model.Result is not null)
+    {
+        <partial name="_SolverResult" model="Model.Result" />
+        @if (!string.IsNullOrWhiteSpace(Model.SaveMessage))
+        {
+            <div class="panel result-panel"><div class="alert @(Model.SavedProblemId.HasValue ? "alert-success" : "alert-warning")" role="status">@Model.SaveMessage</div></div>
+        }
+    }
+</div>

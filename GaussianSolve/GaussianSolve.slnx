@@ -1,0 +1,11 @@
+<Solution>
+  <Project Path="src/GaussianSolver.Domain/GaussianSolver.Domain.csproj" />
+  <Project Path="src/GaussianSolver.MathEngine/GaussianSolver.MathEngine.csproj" />
+  <Project Path="src/GaussianSolver.Application/GaussianSolver.Application.csproj" />
+  <Project Path="src/GaussianSolver.Infrastructure/GaussianSolver.Infrastructure.csproj" />
+  <Project Path="src/GaussianSolver.Web/GaussianSolver.Web.csproj" />
+  <Project Path="tests/GaussianSolver.Domain.Tests/GaussianSolver.Domain.Tests.csproj" />
+  <Project Path="tests/GaussianSolver.MathEngine.Tests/GaussianSolver.MathEngine.Tests.csproj" />
+  <Project Path="tests/GaussianSolver.Application.Tests/GaussianSolver.Application.Tests.csproj" />
+  <Project Path="tests/GaussianSolver.IntegrationTests/GaussianSolver.IntegrationTests.csproj" />
+</Solution>

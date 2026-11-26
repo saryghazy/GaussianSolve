@@ -1,0 +1,64 @@
+@model GaussianSolver.Web.ViewModels.LinearSolverResultViewModel
+<section class="panel result-panel" id="solution" aria-labelledby="result-title" aria-live="polite">
+    <div class="panel-heading">
+        <div><span class="section-number">02</span><h2 id="result-title" data-i18n-en="Solution">Solution</h2></div>
+        <span class="result-badge" data-i18n-en="@Model.ClassificationEnglish">@Model.ClassificationEnglish</span>
+    </div>
+    <p><span data-i18n-en="Method:">Method:</span> <strong data-i18n-en="@Model.MethodEnglish">@Model.MethodEnglish</strong></p>
+
+    @if (Model.PivotVariables.Count > 0)
+    {
+        <div class="variable-groups">
+            <div><span data-i18n-en="Pivot variables">Pivot variables</span><strong dir="ltr">@string.Join(", ", Model.PivotVariables)</strong></div>
+            @if (Model.FreeVariables.Count > 0)
+            {
+                <div><span data-i18n-en="Free variables">Free variables</span><strong dir="ltr">@string.Join(", ", Model.FreeVariables)</strong></div>
+            }
+        </div>
+    }
+
+    @if (Model.VariableExpressions.Count > 0)
+    {
+        <div class="solution-expressions">
+            <h3 data-i18n-en="Solution form">Solution form</h3>
+            @foreach (var expression in Model.VariableExpressions)
+            {
+                <div class="expression" dir="ltr">@expression</div>
+            }
+            @if (Model.FreeVariables.Count > 0)
+            {
+            <p class="parameter-note" data-i18n-en="where t₁, t₂, … are free parameters.">where t₁, t₂, … are free parameters.</p>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="no-solution-note" data-i18n-en="The system is inconsistent; no values satisfy all equations.">The system is inconsistent; no values satisfy all equations.</p>
+    }
+
+    @if (Model.Steps.Count > 0)
+    {
+        <div class="steps-section">
+        <h3><span data-i18n-en="Elimination steps">Elimination steps</span> <span>@Model.Steps.Count</span></h3>
+            <div class="step-controls">
+                <button type="button" class="btn btn-outline-secondary" data-step-action="previous" data-i18n-en="Previous">Previous</button>
+                <button type="button" class="btn btn-outline-secondary" data-step-action="next" data-i18n-en="Next">Next</button>
+                <button type="button" class="btn btn-outline-secondary" data-step-action="all" data-i18n-en="Show all">Show all</button>
+                <button type="button" class="btn btn-outline-secondary" data-step-action="final" data-i18n-en="Final result">Final result</button>
+            </div>
+            <ol class="step-list">
+                @foreach (var step in Model.Steps)
+                {
+                    <li class="step-item">
+                        <details>
+                            <summary><span class="step-index">@step.Number</span><span>@step.Operation</span></summary>
+                            <p>@step.Explanation</p>
+                            <pre dir="ltr">@step.Matrix</pre>
+                        </details>
+                    </li>
+                }
+            </ol>
+        </div>
+    }
+    <button type="button" class="btn btn-outline-warning print-button" data-print-document data-i18n-en="Print / Save PDF">Print / Save PDF</button>
+</section>

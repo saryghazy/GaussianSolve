@@ -1,0 +1,70 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "GaussianSolver.Infrastructure/1.0.0": {
+        "dependencies": {
+          "GaussianSolver.Application": "1.0.0",
+          "GaussianSolver.Domain": "1.0.0"
+        },
+        "runtime": {
+          "GaussianSolver.Infrastructure.dll": {}
+        }
+      },
+      "GaussianSolver.Application/1.0.0": {
+        "dependencies": {
+          "GaussianSolver.Domain": "1.0.0",
+          "GaussianSolver.MathEngine": "1.0.0"
+        },
+        "runtime": {
+          "GaussianSolver.Application.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "GaussianSolver.Domain/1.0.0": {
+        "runtime": {
+          "GaussianSolver.Domain.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "GaussianSolver.MathEngine/1.0.0": {
+        "runtime": {
+          "GaussianSolver.MathEngine.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "GaussianSolver.Infrastructure/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "GaussianSolver.Application/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "GaussianSolver.Domain/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "GaussianSolver.MathEngine/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

@@ -1,0 +1,10 @@
+@{
+    ViewData["Title"] = "Method guide";
+}
+
+<section class="screen-heading"><div><span class="eyebrow">REFERENCE</span><h1>Method guide</h1><p>Choose an approach based on the system you have.</p></div></section>
+<section class="guide-grid">
+    <article class="panel guide-card"><span class="launch-icon">▦</span><h2>Linear systems</h2><p>Use Gaussian elimination for row echelon form and back substitution, or Gauss–Jordan for reduced row echelon form.</p><p>Matrix and equation inputs use exact fractions, including decimal values converted to rational form.</p><a asp-action="Index">Open matrix solver →</a></article>
+    <article class="panel guide-card"><span class="launch-icon">≈</span><h2>Single-variable roots</h2><p>Bisection needs two bounds whose function values have opposite signs. Secant needs two distinct starting values. Newton–Raphson needs one starting value.</p><p>These methods return approximations and an iteration history.</p><a asp-action="Nonlinear">Open nonlinear solver →</a></article>
+    <article class="panel guide-card"><span class="launch-icon">∇</span><h2>Nonlinear systems</h2><p>Multivariable Newton needs a square system and one initial value per variable, ordered alphabetically.</p><p>Check the residual and convergence status with the computed estimate.</p><a asp-action="Nonlinear">Open nonlinear solver →</a></article>
+</section>

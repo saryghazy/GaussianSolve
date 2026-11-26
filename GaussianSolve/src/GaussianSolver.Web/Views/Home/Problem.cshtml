@@ -1,0 +1,55 @@
+@model GaussianSolver.Web.ViewModels.ProblemDetailsViewModel
+@{
+    ViewData["Title"] = Model.Problem.Title;
+}
+
+<section class="solver-hero">
+    <div class="hero-copy">
+        <span class="eyebrow">GAUSSIAN SOLVER · <span data-i18n-en="SAVED PROBLEM">SAVED PROBLEM</span></span>
+        <h1>@Model.Problem.Title</h1>
+    </div>
+    <div class="hero-mark" aria-hidden="true"><strong>Ax = b</strong></div>
+</section>
+
+<section class="panel history-panel">
+    <div class="detail-summary">
+        <p><strong data-i18n-en="Method">Method</strong>: <bdi dir="auto">@Model.Problem.SolverMethod</bdi></p>
+        <p><strong data-i18n-en="Result">Result</strong>: <bdi dir="auto">@Model.Problem.ResultSummary</bdi></p>
+        <p><strong data-i18n-en="Date">Date</strong>: <time datetime="@Model.Problem.CreatedAtUtc.ToString("O")">@Model.Problem.CreatedAtUtc.ToLocalTime().ToString("g")</time></p>
+    </div>
+
+    @if (Model.Problem.Equations.Count > 0)
+    {
+        <h2 data-i18n-en="Equations">Equations</h2>
+        <ol class="history-equations" dir="auto">@foreach (var equation in Model.Problem.Equations) { <li><bdi>@equation</bdi></li> }</ol>
+    }
+    @if (Model.Problem.Matrix is not null)
+    {
+        <h2 data-i18n-en="Augmented matrix">Augmented matrix</h2>
+        <div class="matrix-scroll"><table class="matrix-grid"><tbody>
+            @foreach (var row in Model.Problem.Matrix)
+            {
+                <tr>@foreach (var cell in row) { <td><span class="matrix-cell history-cell" dir="ltr">@(cell.DenominatorText == "1" ? cell.NumeratorText : $"{cell.NumeratorText}/{cell.DenominatorText}")</span></td> }</tr>
+            }
+        </tbody></table></div>
+    }
+    @if (Model.Problem.Steps.Count > 0)
+    {
+        <h2 data-i18n-en="Solution steps">Solution steps</h2>
+        <ol class="step-list">
+            @foreach (var step in Model.Problem.Steps)
+            {
+                <li class="step-item"><details><summary><span class="step-index">@step.Number</span><span>@step.Description</span></summary><p>@step.Explanation</p><pre dir="ltr">@step.MatrixSnapshotJson</pre></details></li>
+            }
+        </ol>
+    }
+    @if (Model.Problem.Iterations.Count > 0)
+    {
+        <h2 data-i18n-en="Iterations">Iterations</h2>
+        <div class="table-responsive"><table class="table table-striped"><thead><tr><th>#</th><th data-i18n-en="Estimate">Estimate</th><th data-i18n-en="Residual">Residual</th><th data-i18n-en="Error">Error</th></tr></thead><tbody>
+            @foreach (var iteration in Model.Problem.Iterations) { <tr><td>@iteration.Number</td><td><bdi dir="ltr">@iteration.EstimateJson</bdi></td><td><bdi dir="ltr">@iteration.Residual</bdi></td><td><bdi dir="ltr">@iteration.ErrorEstimate</bdi></td></tr> }
+        </tbody></table></div>
+    }
+    <button type="button" class="btn btn-outline-warning print-button" data-print-document data-i18n-en="Print / Save PDF">Print / Save PDF</button>
+    <a asp-controller="Home" asp-action="History" class="btn btn-outline-warning" data-i18n-en="Back to history">Back to history</a>
+</section>

@@ -1,0 +1,29 @@
+@model GaussianSolver.Web.ViewModels.PdfImportViewModel
+@{
+    ViewData["Title"] = "Upload PDF";
+}
+
+<section class="screen-heading"><div><span class="eyebrow">IMPORT EQUATIONS</span><h1>Upload a PDF</h1><p>Text in the document will be extracted for you to review and edit before solving.</p></div></section>
+
+<section class="panel pdf-upload-panel">
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+    }
+    <form asp-action="UploadPdf" method="post" enctype="multipart/form-data" id="pdf-upload-form">
+        @Html.AntiForgeryToken()
+        <label for="pdf-file" class="pdf-drop-zone" id="pdf-drop-zone">
+            <span class="launch-icon">⇧</span>
+            <strong>Drop your PDF here or browse files</strong>
+            <span>PDF only · Maximum file size 20 MB</span>
+            <input id="pdf-file" name="file" type="file" accept="application/pdf,.pdf" required />
+            <span class="selected-pdf" id="selected-pdf">No file selected</span>
+        </label>
+        <div class="pdf-upload-actions"><a class="btn btn-outline-secondary" asp-action="NewProblem">Cancel</a><button class="btn btn-primary" type="submit">Upload and review <span aria-hidden="true">→</span></button></div>
+    </form>
+    <p class="settings-note">Selectable text can be extracted from digital PDFs. Scanned image-only PDFs need OCR software; if no text is found, you can enter the equations manually on the review screen.</p>
+</section>
+
+@section Scripts {
+    <script src="~/js/pdf-upload.js" asp-append-version="true"></script>
+}

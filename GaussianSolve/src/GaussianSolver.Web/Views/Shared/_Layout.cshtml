@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#11110f" />
+    <title>@ViewData["Title"] - Gaussian Solver</title>
+    <script type="importmap"></script>
+    <link id="bootstrap-style" rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/GaussianSolver.Web.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="app-sidebar" id="app-sidebar" aria-label="Main navigation">
+            <a class="sidebar-brand" asp-controller="Home" asp-action="Dashboard">
+                <span class="brand-mark">Σ</span><span><strong>GAUSSIAN</strong><small>SOLVER</small></span>
+            </a>
+            <a class="sidebar-new-problem" asp-controller="Home" asp-action="NewProblem"><span aria-hidden="true">＋</span> New problem</a>
+            <div class="sidebar-section-label">WORKSPACE</div>
+            <nav class="sidebar-nav">
+                <a class="side-link" asp-controller="Home" asp-action="Dashboard" data-action-link="Dashboard"><span aria-hidden="true">⌂</span><span>Dashboard</span></a>
+                <a class="side-link" asp-controller="Home" asp-action="Index" data-action-link="Index"><span aria-hidden="true">▦</span><span>Matrix solver</span></a>
+                <a class="side-link side-link-sub" asp-controller="Home" asp-action="Equations" data-action-link="Equations"><span aria-hidden="true">Σ</span><span>Equation input</span></a>
+                <a class="side-link side-link-sub" asp-controller="Home" asp-action="Nonlinear" data-action-link="Nonlinear"><span aria-hidden="true">↗</span><span>Nonlinear systems</span></a>
+                <a class="side-link side-link-sub" asp-controller="Home" asp-action="UploadPdf" data-action-link="UploadPdf"><span aria-hidden="true">⇧</span><span>Upload PDF</span></a>
+                <a class="side-link" asp-controller="Home" asp-action="History" data-action-link="History"><span aria-hidden="true">◷</span><span>History</span></a>
+                <a class="side-link" asp-controller="Home" asp-action="MethodGuide" data-action-link="MethodGuide"><span aria-hidden="true">⌘</span><span>Method guide</span></a>
+                <a class="side-link" asp-controller="Home" asp-action="Settings" data-action-link="Settings"><span aria-hidden="true">⚙</span><span>Settings</span></a>
+            </nav>
+            <div class="sidebar-trust"><span class="trust-shield">✓</span><strong>Your work. Your session.</strong><small>Anonymous access · no account needed</small></div>
+            <div class="sidebar-footer"><span>Gaussian Solver · v1.0</span></div>
+        </aside>
+
+        <div class="app-main-column">
+            <header class="app-topbar">
+                <button type="button" id="sidebar-toggle" class="icon-button sidebar-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="app-sidebar"><span aria-hidden="true">☰</span></button>
+                <div class="topbar-title"><span>Workspace</span><span aria-hidden="true">›</span><strong id="page-heading">@ViewData["Title"]</strong></div>
+                <div class="toolbar-controls">
+                    <span class="anonymous-badge"><span class="status-dot" aria-hidden="true"></span> Anonymous mode</span>
+                    <button type="button" id="theme-toggle" class="icon-button" aria-label="Toggle appearance" title="Toggle appearance"><span aria-hidden="true">☼</span></button>
+                </div>
+            </header>
+            <main id="app-main" role="main" class="container pb-3" data-action="@ViewContext.RouteData.Values["action"]">
+                @RenderBody()
+            </main>
+            <footer class="app-footer"><span>Gaussian Solver</span><span aria-hidden="true">·</span><span>Mathematical system solver</span></footer>
+        </div>
+    </div>
+    <div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

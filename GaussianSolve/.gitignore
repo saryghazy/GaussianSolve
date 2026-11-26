@@ -1,0 +1,25 @@
+# Build outputs
+**/bin/
+**/obj/
+**/out/
+_verification-build/
+
+# Visual Studio and user-specific files
+.vs/
+.dotnet-home/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Test and coverage outputs
+TestResults/
+coverage/
+
+# Local configuration and secrets
+appsettings.Local.json
+secrets.json
+
+# OS-generated files
+Thumbs.db
+.DS_Store

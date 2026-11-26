@@ -1,0 +1,20 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<section class="screen-heading">
+    <div><span class="eyebrow">WORKSPACE</span><h1>Gaussian Solver</h1><p>Choose a solver or return to a saved calculation.</p></div>
+    <a class="btn btn-primary" asp-action="NewProblem">＋ New problem</a>
+</section>
+
+<section class="dashboard-grid" aria-label="Solver shortcuts">
+    <a class="panel launch-card" asp-action="Index"><span class="launch-icon">▦</span><h2>Matrix solver</h2><p>Enter an augmented matrix and follow each elimination step.</p><span>Open matrix solver <b>→</b></span></a>
+    <a class="panel launch-card" asp-action="Equations"><span class="launch-icon">Σ</span><h2>Equation solver</h2><p>Enter a linear system as equations with named variables.</p><span>Open equation solver <b>→</b></span></a>
+    <a class="panel launch-card" asp-action="Nonlinear"><span class="launch-icon">↗</span><h2>Nonlinear solver</h2><p>Approximate roots with bisection, secant, or Newton methods.</p><span>Open nonlinear solver <b>→</b></span></a>
+    <a class="panel launch-card" asp-action="UploadPdf"><span class="launch-icon">⇧</span><h2>Import a PDF</h2><p>Upload a text PDF, review its equations, and solve them.</p><span>Choose a PDF <b>→</b></span></a>
+</section>
+
+<section class="panel dashboard-footer-card">
+    <div><span class="eyebrow">YOUR WORKSPACE</span><h2>Saved calculations</h2><p>History is stored for this browser session.</p></div>
+    <a class="btn btn-outline-warning" asp-action="History">View history <span aria-hidden="true">→</span></a>
+</section>

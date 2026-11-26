@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\GaussianSolver.Application\GaussianSolver.Application.csproj" />
+    <ProjectReference Include="..\GaussianSolver.Infrastructure\GaussianSolver.Infrastructure.csproj" />
+    <ProjectReference Include="..\GaussianSolver.MathEngine\GaussianSolver.MathEngine.csproj" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

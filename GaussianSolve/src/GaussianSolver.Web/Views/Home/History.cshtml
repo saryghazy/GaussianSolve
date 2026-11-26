@@ -1,0 +1,60 @@
+@model GaussianSolver.Web.ViewModels.ProblemHistoryViewModel
+@{
+    ViewData["Title"] = "Problem history";
+}
+
+<section class="solver-hero">
+    <div class="hero-copy">
+        <span class="eyebrow">GAUSSIAN SOLVER</span>
+        <h1 data-i18n-en="Problem history">Problem history</h1>
+    </div>
+    <div class="hero-mark" aria-hidden="true"><strong>⌁</strong></div>
+</section>
+
+<section class="panel history-panel">
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-warning" role="alert">@Model.ErrorMessage</div>
+    }
+    else if (Model.Problems.Count == 0)
+    {
+        <p data-i18n-en="No saved problems for this browser.">No saved problems for this browser.</p>
+    }
+    else
+    {
+        <label class="history-search" for="history-search">
+            <span class="visually-hidden" data-i18n-en="Search history">Search history</span>
+            <input id="history-search" type="search" class="form-control" placeholder="Search title or result..." />
+        </label>
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead><tr>
+                    <th data-i18n-en="Title">Title</th>
+                    <th data-i18n-en="Type">Type</th>
+                    <th data-i18n-en="Result">Result</th>
+                    <th data-i18n-en="Date">Date</th>
+                    <th></th>
+                </tr></thead>
+                <tbody>
+                    @foreach (var problem in Model.Problems)
+                    {
+                        <tr data-history-row>
+                            <td><a asp-controller="Home" asp-action="Problem" asp-route-id="@problem.Id">@problem.Title</a></td>
+                            <td>@problem.InputType</td>
+                            <td>@problem.ResultSummary</td>
+                            <td><time datetime="@problem.CreatedAtUtc.ToString("O")">@problem.CreatedAtUtc.ToLocalTime().ToString("g")</time></td>
+                            <td>
+                                <form asp-controller="Home" asp-action="DeleteProblem" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@problem.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-warning" data-i18n-en="Delete">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p id="history-search-empty" class="history-empty-search" hidden data-i18n-en="No matching saved problems.">No matching saved problems.</p>
+    }
+</section>
